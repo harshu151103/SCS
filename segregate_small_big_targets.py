@@ -353,10 +353,15 @@ def main():
     if not queue:
         log.info("Nothing to do.")
         return
-    Reviewer(queue, items, store)
+    # IMPORTANT: keep a strong reference. Matplotlib only holds WEAK references to
+    # bound-method callbacks, so if the Reviewer object is garbage-collected the
+    # key handler silently stops working.
+    reviewer = Reviewer(queue, items, store)
     plt.show()
+    del reviewer
     log.info("Finished. Decisions: %s", out / META_DIR / "all_decisions.csv")
 
 
 if __name__ == "__main__":
     main()
+    
